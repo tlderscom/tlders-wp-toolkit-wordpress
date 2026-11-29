@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\Toolkit;
 
+use TLDers\Core\Features;
 use TLDers\Core\Module as Base;
 use WP_Error;
 use WP_User;
@@ -14,11 +15,11 @@ final class Module extends Base {
 	}
 
 	public function name(): string {
-		return 'TLDers WordPress Toolkit';
+		return 'TLDers WP Toolkit';
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -27,6 +28,24 @@ final class Module extends Base {
 
 	protected function menu_title(): string {
 		return __( 'Site Health', 'tlders-wp-toolkit' );
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'Scored health check with plain-language fixes', 'tlders-wp-toolkit' ),
+			__( 'Hardening switches: XML-RPC, file editor, version, security headers, HSTS, login limiting, username hiding', 'tlders-wp-toolkit' ),
+			__( 'Database cleanups: expired transients, old revisions, spam and trash comments', 'tlders-wp-toolkit' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'toolkit.schedule' => array( 'label' => __( 'Scheduled cleanups', 'tlders-wp-toolkit' ), 'description' => __( 'Run the cleanups you choose automatically, weekly or monthly.', 'tlders-wp-toolkit' ) ),
+			'toolkit.report' => array( 'label' => __( 'Weekly health report', 'tlders-wp-toolkit' ), 'description' => __( 'The health score and anything that needs attention, by email every week.', 'tlders-wp-toolkit' ) ),
+			'toolkit.2fa' => array( 'label' => __( 'Two-factor login', 'tlders-wp-toolkit' ), 'description' => __( 'Authenticator-app codes (TOTP) at login, required for the roles you choose, with backup codes.', 'tlders-wp-toolkit' ) ),
+			'toolkit.log' => array( 'label' => __( 'Activity log', 'tlders-wp-toolkit' ), 'description' => __( 'Logins, failed logins, settings, plugin, theme and user changes, with CSV export.', 'tlders-wp-toolkit' ) ),
+			'toolkit.files' => array( 'label' => __( 'File change detection', 'tlders-wp-toolkit' ), 'description' => __( 'Daily checks of WordPress core against official checksums, and of plugins and themes against a baseline.', 'tlders-wp-toolkit' ) ),
+		);
 	}
 
 	public function settings_fields(): array {
@@ -79,7 +98,7 @@ final class Module extends Base {
 	}
 
 	public function no_file_edit( array $caps, string $cap ): array {
-		if ( $this->setting( 'disable_file_edit' ) && in_array( $cap, array( 'edit_themes', 'edit_plugins', 'edit_files' ), true ) ) {
+		if ( in_array( $cap, array( 'edit_themes', 'edit_plugins', 'edit_files' ), true ) && $this->setting( 'disable_file_edit' ) ) { // Cheap check first: capability checks run very often.
 			$caps[] = 'do_not_allow';
 		}
 		return $caps;
@@ -128,6 +147,7 @@ final class Module extends Base {
 		}
 		$what = sanitize_key( wp_unslash( $_POST['what'] ?? '' ) );
 		$n    = in_array( $what, array( 'clean_transients', 'clean_revisions', 'clean_comments' ), true ) ? Checks::clean( $what ) : 0;
+		do_action( 'tlders_toolkit_cleaned', $what, $n, 'manual' );
 		wp_safe_redirect( add_query_arg( array( 'cleaned' => $n ), admin_url( 'admin.php?page=' . $this->page_slug() ) ) );
 		exit;
 	}
@@ -196,6 +216,14 @@ final class Module extends Base {
 		settings_fields( $this->page_slug() );
 		do_settings_sections( $this->page_slug() );
 		submit_button();
-		echo '</form></div>';
+		echo '</form>';
+		/** TLDers Pro adds its tools for this plugin here. */
+		do_action( 'tlders_toolkit_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
+		echo '</div>';
 	}
 }
