@@ -15,11 +15,11 @@ final class Module extends Base {
 	}
 
 	public function name(): string {
-		return 'TLDers WP Toolkit';
+		return 'TLDers Site Toolkit';
 	}
 
 	public function version(): string {
-		return '0.2.0';
+		return '0.2.1';
 	}
 
 	public function description(): string {

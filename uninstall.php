@@ -1,6 +1,6 @@
 <?php
 /**
- * TLDers WP Toolkit uninstall.
+ * TLDers Site Toolkit uninstall.
  *
  * Settings are kept unless "Delete a TLDers plugin's data when the plugin is deleted" is ticked on the TLDers dashboard.
  */

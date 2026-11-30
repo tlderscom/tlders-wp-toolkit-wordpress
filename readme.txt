@@ -1,15 +1,15 @@
-=== TLDers WP Toolkit ===
+=== TLDers Site Toolkit ===
 Contributors: tlders
 Tags: security, health check, hardening, cleanup, performance
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Health, security and performance tools in one screen: a scored health check with plain-language fixes, one-click hardening switches and database cleanups.
+A scored site health check with plain-language fixes, one-click hardening switches and database cleanups, on one screen.
 
 == Description ==
 
@@ -36,6 +36,9 @@ Deleting the plugin keeps its settings unless you tick **Delete a TLDers plugin'
 This plugin does not connect to any external service.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tested with WordPress 7.1. Code fixes found by Plugin Check. Renamed to TLDers Site Toolkit.
 
 = 0.2.0 =
 * Renamed to TLDers WP Toolkit (WordPress.org does not allow "WordPress" in plugin names).
