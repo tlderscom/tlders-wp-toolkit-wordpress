@@ -19,7 +19,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.1';
+		return '0.2.2';
 	}
 
 	public function description(): string {
@@ -201,14 +201,14 @@ final class Module extends Base {
 					$action = str_starts_with( $fix, 'clean_' ) ? 'tlders_toolkit_clean' : 'tlders_toolkit_enable';
 					$btn    = sprintf( '<form method="post" action="%s" style="margin:0"><input type="hidden" name="action" value="%s"><input type="hidden" name="what" value="%s">%s%s</form>', $post, esc_attr( $action ), esc_attr( $fix ), wp_nonce_field( $action, '_wpnonce', true, false ), get_submit_button( str_starts_with( $fix, 'clean_' ) ? __( 'Clean up', 'tlders-wp-toolkit' ) : __( 'Fix', 'tlders-wp-toolkit' ), 'small', 'submit', false ) );
 				}
-				printf(
-					'<tr><td style="width:28px;text-align:center"><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%%;background:%1$s;color:#fff;font-weight:700;font-size:12px">%2$s</span></td><td><strong>%3$s</strong>%4$s</td><td style="width:110px;text-align:right">%5$s</td></tr>',
+				echo wp_kses( sprintf(
+					'<tr><td style="width:28px;text-align:center"><span style="display:inline-block;text-align:center;line-height:20px;width:20px;height:20px;border-radius:50%%;background:%1$s;color:#fff;font-weight:700;font-size:12px">%2$s</span></td><td><strong>%3$s</strong>%4$s</td><td style="width:110px;text-align:right">%5$s</td></tr>',
 					esc_attr( $icons[ $status ][1] ),
 					esc_html( $icons[ $status ][0] ),
 					esc_html( $label ),
 					$detail ? '<br><span class="description">' . esc_html( $detail ) . '</span>' : '',
-					$btn // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
-				);
+					$btn
+				), \TLDers\Core\Module::allowed_html() );
 			}
 			echo '</tbody></table>';
 		}
@@ -221,7 +221,7 @@ final class Module extends Base {
 		do_action( 'tlders_toolkit_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 		echo '</div>';

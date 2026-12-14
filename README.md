@@ -2,7 +2,7 @@
 
 WordPress health, security and performance tools in one screen: a scored health check with plain-language fixes, one-click hardening switches and database cleanups.
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**.
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.4.0 or newer**.
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 
 ## Health check (TLDers → Site Health)
